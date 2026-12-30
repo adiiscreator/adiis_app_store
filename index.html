@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adiis Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:720px;padding:16px;background:#14111f;color:#f4f1fb;font:16px system-ui,sans-serif}
+h1{margin:12px 0 4px;color:#ffb347}p{color:#b6afc9;margin:0 0 12px}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid #3a3352;background:#211c31;color:inherit;font:inherit}
+nav{margin:12px 0}
+select{width:100%;padding:12px;margin-bottom:10px;border-radius:12px;background:#211c31;color:#f4f1fb;font:inherit}
+nav button{margin-bottom:6px;font:inherit;padding:10px 16px;margin-right:6px;border:0;border-radius:22px;background:#211c31;color:#f4f1fb}
+nav button[aria-pressed=true]{background:#f4f1fb;color:#14111f}
+.card{background:#211c31;border-radius:14px;padding:16px;margin-bottom:12px}
+.card h2{margin:0 0 4px;font-size:20px}
+.btn{display:block;text-align:center;background:#ffb347;color:#1b1305;font-weight:700;padding:12px;border-radius:10px;text-decoration:none}
+</style>
+</head>
+<body>
+<h1>Adiis Store</h1>
+<select id="lang" aria-label="Language"></select>
+<p id="tag"></p>
+<input id="q" type="search" placeholder="Search karein" aria-label="Search">
+<nav>
+<button data-t="" aria-pressed="true">Sabhi</button>
+<button data-t="Music" aria-pressed="false">Music</button>
+<button data-t="Game" aria-pressed="false">Games</button>
+<button data-t="Other" aria-pressed="false">Other Apps</button>
+</nav>
+<div id="list"></div>
+
+<script>
+// ===== Yahan apne apps aur games jodein =====
+// type: "Music", "Game" ya "Other". link: APK ka download link.
+const apps = [
+  { name: "Mera Music App", type: "Music", info: "Yahan app ke baare me likhein.", link: "" },
+  { name: "Mera Game", type: "Game", info: "Yahan game ke baare me likhein.", link: "" },
+  { name: "Mera Doosra App", type: "Other", info: "Yahan app ke baare me likhein.", link: "" }
+];
+// ============================================
+
+// Bhashayein: naam, tagline, search, all, music, games, other, download, soon, none
+const T = {"en":["English","Download music apps, games and other apps.","Search","All","Music","Games","Other apps","Download","Coming soon","Nothing found."],
+"hi":["हिन्दी","म्यूज़िक ऐप, गेम और दूसरे ऐप डाउनलोड करें।","खोजें","सभी","म्यूज़िक","गेम","अन्य ऐप","डाउनलोड","जल्द आ रहा है","कुछ नहीं मिला।"],
+"mr":["मराठी","म्युझिक ॲप्स, गेम्स आणि इतर ॲप्स डाउनलोड करा.","शोधा","सर्व","संगीत","गेम्स","इतर ॲप्स","डाउनलोड","लवकरच येत आहे","काहीही सापडले नाही."],
+"bn":["বাংলা","মিউজিক অ্যাপ, গেম ও অন্যান্য অ্যাপ ডাউনলোড করুন।","খুঁজুন","সব","সঙ্গীত","গেম","অন্যান্য অ্যাপ","ডাউনলোড","শীঘ্রই আসছে","কিছু পাওয়া যায়নি।"],
+"gu":["ગુજરાતી","મ્યુઝિક ઍપ, ગેમ અને બીજી ઍપ ડાઉનલોડ કરો.","શોધો","બધા","સંગીત","ગેમ","અન્ય ઍપ","ડાઉનલોડ","ટૂંક સમયમાં","કંઈ મળ્યું નથી."],
+"pa":["ਪੰਜਾਬੀ","ਸੰਗੀਤ ਐਪਾਂ, ਗੇਮਾਂ ਅਤੇ ਹੋਰ ਐਪਾਂ ਡਾਊਨਲੋਡ ਕਰੋ।","ਖੋਜੋ","ਸਾਰੇ","ਸੰਗੀਤ","ਗੇਮਾਂ","ਹੋਰ ਐਪਾਂ","ਡਾਊਨਲੋਡ","ਜਲਦੀ ਆ ਰਿਹਾ ਹੈ","ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ।"],
+"ta":["தமிழ்","இசை செயலிகள், விளையாட்டுகள் மற்றும் பிற செயலிகளைப் பதிவிறக்கவும்.","தேடு","அனைத்தும்","இசை","விளையாட்டுகள்","பிற செயலிகள்","பதிவிறக்கு","விரைவில்","எதுவும் கிடைக்கவில்லை."],
+"te":["తెలుగు","మ్యూజిక్ యాప్‌లు, గేమ్‌లు, ఇతర యాప్‌లను డౌన్‌లోడ్ చేయండి.","వెతకండి","అన్నీ","సంగీతం","గేమ్‌లు","ఇతర యాప్‌లు","డౌన్‌లోడ్","త్వరలో వస్తుంది","ఏమీ దొరకలేదు."],
+"kn":["ಕನ್ನಡ","ಸಂಗೀತ ಆ್ಯಪ್‌ಗಳು, ಗೇಮ್‌ಗಳು ಮತ್ತು ಇತರ ಆ್ಯಪ್‌ಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ.","ಹುಡುಕಿ","ಎಲ್ಲಾ","ಸಂಗೀತ","ಗೇಮ್‌ಗಳು","ಇತರ ಆ್ಯಪ್‌ಗಳು","ಡೌನ್‌ಲೋಡ್","ಶೀಘ್ರದಲ್ಲೇ","ಏನೂ ಸಿಗಲಿಲ್ಲ."],
+"ml":["മലയാളം","മ്യൂസിക് ആപ്പുകളും ഗെയിമുകളും മറ്റ് ആപ്പുകളും ഡൗൺലോഡ് ചെയ്യൂ.","തിരയുക","എല്ലാം","സംഗീതം","ഗെയിമുകൾ","മറ്റ് ആപ്പുകൾ","ഡൗൺലോഡ്","ഉടൻ വരുന്നു","ഒന്നും കണ്ടെത്തിയില്ല."],
+"ur":["اردو","میوزک ایپس، گیمز اور دیگر ایپس ڈاؤن لوڈ کریں۔","تلاش کریں","سب","موسیقی","گیمز","دیگر ایپس","ڈاؤن لوڈ","جلد آ رہا ہے","کچھ نہیں ملا۔"],
+"ne":["नेपाली","म्युजिक एप, गेम र अन्य एप डाउनलोड गर्नुहोस्।","खोज्नुहोस्","सबै","सङ्गीत","गेम","अन्य एप","डाउनलोड","चाँडै आउँदै","केही भेटिएन।"],
+"es":["Español","Descarga apps de música, juegos y más.","Buscar","Todo","Música","Juegos","Otras apps","Descargar","Próximamente","No se encontró nada."],
+"fr":["Français","Téléchargez des applis musicales, des jeux et plus.","Rechercher","Tout","Musique","Jeux","Autres applis","Télécharger","Bientôt disponible","Aucun résultat."],
+"de":["Deutsch","Musik-Apps, Spiele und weitere Apps herunterladen.","Suchen","Alle","Musik","Spiele","Andere Apps","Herunterladen","Demnächst","Nichts gefunden."],
+"it":["Italiano","Scarica app musicali, giochi e altre app.","Cerca","Tutto","Musica","Giochi","Altre app","Scarica","In arrivo","Nessun risultato."],
+"pt":["Português","Baixe apps de música, jogos e outros apps.","Pesquisar","Tudo","Música","Jogos","Outros apps","Baixar","Em breve","Nada encontrado."],
+"nl":["Nederlands","Download muziekapps, games en andere apps.","Zoeken","Alles","Muziek","Games","Andere apps","Downloaden","Binnenkort","Niets gevonden."],
+"pl":["Polski","Pobierz aplikacje muzyczne, gry i inne aplikacje.","Szukaj","Wszystko","Muzyka","Gry","Inne aplikacje","Pobierz","Wkrótce","Nic nie znaleziono."],
+"sv":["Svenska","Ladda ner musikappar, spel och andra appar.","Sök","Alla","Musik","Spel","Andra appar","Ladda ner","Kommer snart","Inget hittades."],
+"el":["Ελληνικά","Κατεβάστε εφαρμογές μουσικής, παιχνίδια και άλλες εφαρμογές.","Αναζήτηση","Όλα","Μουσική","Παιχνίδια","Άλλες εφαρμογές","Λήψη","Σύντομα","Δεν βρέθηκε τίποτα."],
+"ru":["Русский","Скачивайте музыкальные приложения, игры и другое.","Поиск","Все","Музыка","Игры","Другие приложения","Скачать","Скоро","Ничего не найдено."],
+"uk":["Українська","Завантажуйте музичні застосунки, ігри та інше.","Пошук","Усі","Музика","Ігри","Інші застосунки","Завантажити","Незабаром","Нічого не знайдено."],
+"tr":["Türkçe","Müzik uygulamaları, oyunlar ve diğer uygulamaları indirin.","Ara","Tümü","Müzik","Oyunlar","Diğer uygulamalar","İndir","Çok yakında","Hiçbir şey bulunamadı."],
+"ar":["العربية","نزّل تطبيقات الموسيقى والألعاب وتطبيقات أخرى.","بحث","الكل","موسيقى","ألعاب","تطبيقات أخرى","تنزيل","قريباً","لم يتم العثور على شيء."],
+"fa":["فارسی","برنامه‌های موسیقی، بازی‌ها و برنامه‌های دیگر را دانلود کنید.","جستجو","همه","موسیقی","بازی‌ها","برنامه‌های دیگر","دانلود","به‌زودی","چیزی پیدا نشد."],
+"he":["עברית","הורידו אפליקציות מוזיקה, משחקים ועוד.","חיפוש","הכול","מוזיקה","משחקים","אפליקציות אחרות","הורדה","בקרוב","לא נמצא דבר."],
+"zh":["中文","下载音乐应用、游戏和其他应用。","搜索","全部","音乐","游戏","其他应用","下载","即将推出","未找到任何内容。"],
+"ja":["日本語","音楽アプリ、ゲーム、その他のアプリをダウンロード。","検索","すべて","音楽","ゲーム","その他のアプリ","ダウンロード","近日公開","何も見つかりません。"],
+"ko":["한국어","음악 앱, 게임, 기타 앱을 다운로드하세요.","검색","전체","음악","게임","기타 앱","다운로드","출시 예정","결과가 없습니다."],
+"id":["Bahasa Indonesia","Unduh aplikasi musik, game, dan aplikasi lainnya.","Cari","Semua","Musik","Game","Aplikasi lain","Unduh","Segera hadir","Tidak ditemukan."],
+"vi":["Tiếng Việt","Tải ứng dụng nhạc, trò chơi và ứng dụng khác.","Tìm kiếm","Tất cả","Âm nhạc","Trò chơi","Ứng dụng khác","Tải xuống","Sắp ra mắt","Không tìm thấy."],
+"th":["ไทย","ดาวน์โหลดแอปเพลง เกม และแอปอื่นๆ","ค้นหา","ทั้งหมด","เพลง","เกม","แอปอื่นๆ","ดาวน์โหลด","เร็วๆ นี้","ไม่พบข้อมูล"],
+"sw":["Kiswahili","Pakua programu za muziki, michezo na programu nyingine.","Tafuta","Zote","Muziki","Michezo","Programu nyingine","Pakua","Inakuja hivi karibuni","Hakuna kilichopatikana."]};
+let type = "", words;
+const q = document.getElementById("q"), list = document.getElementById("list");
+function add(parent, tag, text) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.append(el);
+  return el;
+}
+function render() {
+  list.textContent = "";
+  const shown = apps.filter(a => (!type || a.type === type) && a.name.toLowerCase().includes(q.value.toLowerCase()));
+  shown.forEach(a => {
+    const card = add(list, "div", "");
+    card.className = "card";
+    add(card, "h2", a.name);
+    add(card, "p", words[{ Music: 4, Game: 5, Other: 6 }[a.type]] + " · " + a.info);
+    if (a.link) {
+      const link = add(card, "a", "⬇ " + words[7]);
+      link.className = "btn";
+      link.href = a.link;
+    } else {
+      add(card, "p", words[8]);
+    }
+  });
+  if (!shown.length) add(list, "p", words[9]);
+}
+q.oninput = render;
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  type = b.dataset.t;
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+});
+const lang = document.getElementById("lang");
+for (const code in T) lang.add(new Option(T[code][0], code));
+function setLang(code) {
+  words = T[code];
+  lang.value = code;
+  document.documentElement.lang = code;
+  document.documentElement.dir = ["ar", "ur", "fa", "he"].includes(code) ? "rtl" : "ltr";
+  document.getElementById("tag").textContent = words[1];
+  q.placeholder = words[2];
+  document.querySelectorAll("nav button").forEach((b, i) => b.textContent = words[3 + i]);
+  try { localStorage.setItem("lang", code); } catch (e) {}
+  render();
+}
+lang.onchange = () => setLang(lang.value);
+let saved;
+try { saved = localStorage.getItem("lang"); } catch (e) {}
+const start = saved || navigator.language.slice(0, 2);
+setLang(T[start] ? start : "en");
+</script>
+</body>
+</html>
