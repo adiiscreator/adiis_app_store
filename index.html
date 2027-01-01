@@ -15,6 +15,7 @@ nav button{margin-bottom:6px;font:inherit;padding:10px 16px;margin-right:6px;bor
 nav button[aria-pressed=true]{background:#f4f1fb;color:#14111f}
 .card{background:#211c31;border-radius:14px;padding:16px;margin-bottom:12px}
 .card h2{margin:0 0 4px;font-size:20px}
+.logo{display:block;width:64px;height:64px;border-radius:14px;margin-bottom:8px}
 .btn{display:block;text-align:center;background:#ffb347;color:#1b1305;font-weight:700;padding:12px;border-radius:10px;text-decoration:none}
 </style>
 </head>
@@ -35,7 +36,7 @@ nav button[aria-pressed=true]{background:#f4f1fb;color:#14111f}
 // ===== Yahan apne apps aur games jodein =====
 // type: "Music", "Game" ya "Other". link: APK ka download link.
 const apps = [
-  { name: "Sonilix", type: "Music", info: "Gaane sunein", link: "https://github.com/adiiscreator/adiis_app_store/releases/download/apps/Sonilix.music.apk" },
+  { name: "Sonilix", logo: "data:image/png;base64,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", type: "Music", info: "Gaane sunein", link: "https://github.com/adiiscreator/adiis_app_store/releases/download/apps/Sonilix.music.apk" },
   { name: "Neon Coast Drive", type: "Game", info: "Driving game", link: "https://github.com/adiiscreator/adiis_app_store/releases/download/apps/neon_coast_drive.apk" }
 ];
 // ============================================
@@ -89,6 +90,12 @@ function render() {
   shown.forEach(a => {
     const card = add(list, "div", "");
     card.className = "card";
+    if (a.logo) {
+      const img = add(card, "img", "");
+      img.src = a.logo;
+      img.alt = a.name + " logo";
+      img.className = "logo";
+    }
     add(card, "h2", a.name);
     add(card, "p", words[{ Music: 4, Game: 5, Other: 6 }[a.type]] + " · " + a.info);
     if (a.link) {
