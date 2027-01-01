@@ -1,12 +1,12 @@
 {
-  "tag_name": "1.4.16",
-  "published_at": "2026-12-31T00:00:00Z",
-  "body": "- Naye sudhaar",
+  "tag_name": "1.4.17",
+  "published_at": "2027-01-01T00:00:00Z",
+  "body": "- App ka naya naam: Sonilix",
   "assets": [
     {
-      "name": "Sonixly.music.apk",
+      "name": "Sonilix.music.apk",
       "size": 0,
-      "browser_download_url": "https://github.com/adiiscreator/adiis_app_store/releases/download/apps/Sonixly.music.apk"
+      "browser_download_url": "https://github.com/adiiscreator/adiis_app_store/releases/download/apps/Sonilix.music.apk"
     }
   ]
 }
